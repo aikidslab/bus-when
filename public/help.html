@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>API 키 발급 안내 · 버스언제와?</title>
+<meta name="theme-color" content="#0f1115" />
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  .doc { max-width: 720px; margin: 0 auto; padding: 20px 18px 80px; }
+  .doc h1 { font-size: 24px; margin: 8px 0 6px; letter-spacing: -0.02em; }
+  .doc .lead { color: var(--dim); font-size: 14px; line-height: 1.7; margin: 0 0 24px; }
+  .doc h2 {
+    font-size: 17px; margin: 32px 0 12px; padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+  .doc h3 { font-size: 14.5px; margin: 20px 0 8px; color: var(--accent); }
+  .doc p, .doc li { font-size: 14px; line-height: 1.75; color: var(--text); }
+  .doc ol, .doc ul { padding-left: 22px; margin: 10px 0; }
+  .doc li { margin-bottom: 8px; }
+  .doc a { color: var(--accent); }
+  .doc code {
+    background: var(--panel-2); border: 1px solid var(--line);
+    border-radius: 6px; padding: 2px 6px; font-size: 13px;
+  }
+  .doc table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  .doc th, .doc td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .doc th { color: var(--dim); font-weight: 600; font-size: 12.5px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px; margin: 14px 0;
+  }
+  .card.warn { border-color: var(--accent); background: #1d1c17; }
+  .card.warn strong { color: var(--accent); }
+  .back-link {
+    display: inline-block; margin-bottom: 14px; color: var(--dim);
+    text-decoration: none; font-size: 14px;
+  }
+  .step-num {
+    display: inline-grid; place-items: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); color: #17190f;
+    font-size: 12px; font-weight: 800; margin-right: 8px; vertical-align: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+  <a class="back-link" href="/">← 버스언제와?로 돌아가기</a>
+
+  <h1>API 키 발급 안내</h1>
+  <p class="lead">
+    무료이고 10분이면 됩니다. 하루 사용량이 계정마다 걸려 있어 하나를 여럿이 나눠 쓸 수 없습니다.
+  </p>
+
+  <div class="card warn">
+    <strong>키 없이도 쓸 수 있습니다.</strong>
+    <p style="margin:8px 0 0">
+      도착시간과 알람은 그냥 됩니다. 키를 넣으면
+      <b>버스 실시간 위치·남은 거리(m)·노선도 위 버스 마커</b>가 켜집니다.
+    </p>
+  </div>
+
+  <h2>1단계 · 회원가입</h2>
+  <p>
+    <span class="step-num">1</span>
+    <a href="https://www.data.go.kr" target="_blank" rel="noopener">공공데이터포털(data.go.kr)</a>에 가입합니다.
+    간편가입도 됩니다.
+  </p>
+
+  <h2>2단계 · 쓸 지역의 API를 신청</h2>
+  <p>
+    아래에서 <b>본인이 타는 지역만</b> 신청하면 됩니다. 전부 <b>무료·자동승인</b>이고,
+    신청 버튼은 각 페이지의 <code>활용신청</code>입니다.
+  </p>
+
+  <h3>서울시</h3>
+  <table>
+    <tr><th>API</th><th>용도</th><th>필수</th></tr>
+    <tr>
+      <td><a href="https://www.data.go.kr/data/15000303/openapi.do" target="_blank" rel="noopener">서울특별시_정류소정보조회</a></td>
+      <td>서울 정류장 검색 + 도착정보</td><td>필수</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.data.go.kr/data/15000332/openapi.do" target="_blank" rel="noopener">서울특별시_버스위치정보조회</a></td>
+      <td>버스 위치 · 차량번호 · 혼잡도</td><td>권장</td>
+    </tr>
+  </table>
+
+  <h3>경기도</h3>
+  <table>
+    <tr><th>API</th><th>용도</th><th>필수</th></tr>
+    <tr>
+      <td><a href="https://www.data.go.kr/data/15080346/openapi.do" target="_blank" rel="noopener">경기도_버스도착정보 조회</a></td>
+      <td>도착 예정시간, 알람</td><td>필수</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.data.go.kr/data/15080648/openapi.do" target="_blank" rel="noopener">경기도_버스위치정보 조회</a></td>
+      <td>버스 위치, 남은 거리, 노선도 마커</td><td>권장</td>
+    </tr>
+  </table>
+
+  <h3>그 외 전국 (부산·대구·인천·대전 등)</h3>
+  <p>국토교통부 TAGO가 전국을 한 번에 커버합니다.</p>
+  <table>
+    <tr><th>API</th><th>용도</th><th>필수</th></tr>
+    <tr>
+      <td><a href="https://www.data.go.kr/data/15098530/openapi.do" target="_blank" rel="noopener">국토교통부_(TAGO)_버스도착정보</a></td>
+      <td>전국 도착 예정시간</td><td>필수</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.data.go.kr/data/15098534/openapi.do" target="_blank" rel="noopener">국토교통부_(TAGO)_버스정류소정보</a></td>
+      <td>전국 정류장 검색</td><td>필수</td>
+    </tr>
+    <tr>
+      <td><a href="https://www.data.go.kr/data/15098533/openapi.do" target="_blank" rel="noopener">국토교통부_(TAGO)_버스위치정보</a></td>
+      <td>버스 위치</td><td>권장</td>
+    </tr>
+  </table>
+  <p style="color:var(--dim);font-size:13px">
+    <b>TAGO 에는 서울이 없습니다.</b> 도시코드 138개를 확인했는데 서울만 빠져 있어요.
+    서울을 쓰시려면 위의 서울시 API를 따로 신청해야 합니다.<br /><br />
+    또 TAGO 는 지자체 데이터를 모아 재배포하는 것이라 전용 API보다 항목이 적습니다.
+    <b>차량번호·빈자리·정류소 도착여부가 없어서</b>, 특정 차량을 찍어 알람을 걸거나
+    "방금 출발" 을 판단하지 못합니다. 도착시간과 남은 정거장은 정상입니다.
+  </p>
+
+  <h2>3단계 · 인증키 복사</h2>
+  <ol>
+    <li>포털 오른쪽 위 <code>마이페이지</code> → <code>데이터활용</code> → <code>인증키 발급현황</code></li>
+    <li><b>일반 인증키 (Decoding)</b> 값을 복사합니다.
+      <br /><span style="color:var(--dim);font-size:13px">
+        Encoding / Decoding 두 개가 보이는데 <b>Decoding</b> 쪽입니다.
+        <code>%2B</code> <code>%3D</code> 같은 기호가 안 보이는 값이에요.
+      </span>
+    </li>
+    <li>이 앱 <code>⚙︎ 설정</code> → <code>내 API 키</code>에 붙여넣고 <code>저장</code></li>
+  </ol>
+
+  <div class="card warn">
+    <strong>403이 떠도 정상입니다.</strong>
+    <p style="margin:8px 0 0">
+      신청은 자동승인이지만, 실제로 키가 먹히기까지 <b>최대 1시간</b> 걸립니다.
+      포털에 <code>[승인]</code>이라고 떠 있어도 그렇습니다. 조금 기다렸다 다시 시도하세요.
+    </p>
+  </div>
+
+  <h2>4단계 · 홈 화면에 추가</h2>
+  <div class="card warn">
+    <strong>순서가 중요합니다 — 홈 화면에 먼저 추가하고, 그 앱 안에서 키를 넣으세요.</strong>
+    <p style="margin:8px 0 0">
+      아이폰은 <b>Safari와 홈 화면 앱의 저장 공간이 분리</b>돼 있습니다.
+      Safari에서 키를 넣고 홈 화면에 추가하면, 그 앱에는 키가 안 넘어갑니다.
+      이미 넣으셨다면 설정의 <b>“홈 화면 앱으로 키 옮기기”</b>를 쓰세요.
+    </p>
+  </div>
+
+  <h3>아이폰</h3>
+  <ol>
+    <li><b>Safari로</b> 이 앱을 엽니다. 카카오톡·인스타 같은 앱 안의 브라우저로는 안 됩니다
+      (그 경우 <code>⋯</code> → <code>Safari로 열기</code>)</li>
+    <li>하단 가운데 <b>공유 버튼</b> <code>􀈂</code> → 아래로 스크롤 → <b>홈 화면에 추가</b></li>
+    <li>홈 화면 아이콘으로 실행 → 설정에서 키 입력</li>
+    <li>알림 권한을 <b>허용</b> (홈 화면 앱에서만 알림이 옵니다. iOS 16.4 이상)</li>
+  </ol>
+
+  <h3>안드로이드</h3>
+  <ol>
+    <li>Chrome으로 열고 <code>⋮</code> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b></li>
+    <li>설치된 앱에서 키 입력, 알림 허용</li>
+  </ol>
+
+  <h2>자주 막히는 곳</h2>
+  <table>
+    <tr><th>증상</th><th>원인과 해결</th></tr>
+    <tr><td>키를 넣었는데 버스 위치가 안 나옴</td>
+        <td>위치정보 API를 따로 신청해야 합니다. 도착정보와 별개예요.</td></tr>
+    <tr><td>403 / SERVICE KEY IS NOT REGISTERED<br />(인증모듈 에러코드 30)</td>
+        <td>보통은 승인 반영 전이라 1시간 안에 풀립니다. 며칠이 지나도 그대로면
+        기관 쪽 키 등록이 누락된 경우입니다 — 데이터 상세페이지의 <b>오류신고 및 문의</b>로
+        접수하세요. 같은 키로 다른 기관 API는 되는데 이 기관만 안 된다는 점을 적으면 빨리 처리됩니다.</td></tr>
+    <tr><td>서울 정류장이 검색에 안 나옴</td>
+        <td>서울 정류소정보조회를 신청하지 않았거나 반영 전입니다.</td></tr>
+    <tr><td>홈 화면 앱에서 키가 사라짐</td>
+        <td>Safari와 저장소가 다릅니다. 설치된 앱 안에서 다시 넣으세요.</td></tr>
+    <tr><td>하루 한도 초과</td>
+        <td>개발계정은 API마다 1,000건/일입니다. 포털에서 운영계정(10만건/일)을 신청할 수 있습니다.</td></tr>
+  </table>
+
+  <p style="margin-top:32px"><a class="back-link" href="/">← 버스언제와?로 돌아가기</a></p>
+</div>
+</body>
+</html>

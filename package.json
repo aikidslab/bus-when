@@ -1,0 +1,14 @@
+{
+  "name": "bus-eonjewa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "고촌센트럴자이 버스 도착 알람 웹앱",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

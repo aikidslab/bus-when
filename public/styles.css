@@ -1,0 +1,645 @@
+:root {
+  --bg: #0f1115;
+  --panel: #181b22;
+  --panel-2: #20242d;
+  --line: #2c313c;
+  --text: #eef1f6;
+  --dim: #98a0ae;
+  --accent: #ffb020;
+  --red: #e5342b;
+  --blue: #4a8ef0;
+  --green: #35c66b;
+  --radius: 16px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; }
+
+/* display 를 지정한 요소에도 hidden 속성이 먹도록 */
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+    "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* ---------- 당겨서 새로고침 ---------- */
+.pull-hint {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  display: grid; place-items: center;
+  height: 54px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 13px; font-weight: 600;
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+.pull-hint.ready { color: var(--accent); }
+
+/* ---------- header ---------- */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 본문·버튼과 같은 16px 로 맞춰 오른쪽 끝단을 일치시킵니다 */
+  padding: 16px 16px 10px;
+}
+.home-btn {
+  background: none; border: 0; padding: 0;
+  color: var(--text); font-family: inherit;
+  font-size: 22px; font-weight: 800; letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.icon-btn {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  width: 44px; height: 44px;
+  border-radius: 13px;
+  font-size: 21px;
+  cursor: pointer;
+}
+.icon-btn[aria-expanded="true"] { background: var(--panel-2); color: var(--accent); }
+.top-icons { display: flex; align-items: center; gap: 8px; }
+/* 세트가 하나도 없으면 빈 별(☆)로 기본 아이콘 색을 그대로 씁니다 — 채워진 노란 별을
+   항상 띄워두면 "이미 즐겨찾기된 상태"처럼 보여서 눌러볼 이유를 못 느낍니다.
+   세트가 있으면(.has-sets) 채워진 별(★)로, 지금 세트와 일치하면 JS 가 그 세트
+   색으로 인라인 덮어씁니다. */
+#setPickerBtn.has-sets { color: var(--accent); }
+
+main { flex: 1; padding: 0 16px 240px; }
+
+/* ---------- stop ---------- */
+/* ---------- 키 입력 한 줄 (키 넣기 전까지만 보임) ---------- */
+.keybar { display: flex; gap: 6px; align-items: stretch; margin: 0 0 12px; }
+.keybar input {
+  flex: 1; min-width: 0;
+  background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  border-radius: 12px; padding: 11px 13px; font-size: 14px; font-family: inherit;
+}
+.keybar input::placeholder { color: var(--dim); }
+.keybar button {
+  flex: none; background: var(--accent); color: #17190f; border: 0;
+  border-radius: 12px; padding: 0 15px; font-size: 13.5px; font-weight: 700;
+  font-family: inherit; cursor: pointer;
+}
+.keybar a {
+  flex: none; width: 38px; display: grid; place-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  color: var(--dim); font-size: 15px; font-weight: 700; text-decoration: none;
+}
+
+.stop { margin: 8px 0 16px; }
+.label { display: block; font-size: 12px; color: var(--dim); margin: 0 0 6px 4px; }
+.stop-head { display: flex; align-items: baseline; justify-content: space-between; }
+
+/* ---------- 정류장 찾기 (정류장 편집 시트 안 내용) ---------- */
+.finder-row { display: flex; gap: 8px; }
+.finder-row input {
+  flex: 1; min-width: 0;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+  border-radius: 12px; padding: 12px 14px; font-size: 15px; font-family: inherit;
+}
+.finder-row button {
+  flex: none; background: var(--accent); color: #17190f; border: 0;
+  border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 700;
+  font-family: inherit; cursor: pointer;
+}
+.near-btn {
+  width: 100%; margin-top: 8px;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+  border-radius: 12px; padding: 11px; font-size: 13.5px; font-weight: 600;
+  font-family: inherit; cursor: pointer;
+}
+
+/* ---------- 메인 화면: 즐겨찾기 칩 + 정류장 찾기 ---------- */
+.set-chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 10px; padding-bottom: 2px; scrollbar-width: none; }
+.set-chips::-webkit-scrollbar { display: none; }
+.set-chip {
+  flex: none; display: inline-flex; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  border-radius: 999px; padding: 9px 15px; font-size: 14px; font-weight: 600;
+  font-family: inherit; cursor: pointer; white-space: nowrap;
+}
+.set-chip:not(.add) { border-color: color-mix(in srgb, var(--chip, var(--accent)) 55%, var(--line)); }
+.set-chip.on { background: var(--chip, var(--accent)); border-color: var(--chip, var(--accent)); color: #fff; }
+.set-chip.add { color: var(--dim); font-weight: 500; border-style: dashed; }
+.main-find { margin-top: 12px; }
+.results-wrap { position: relative; }
+.results-wrap > .linkish { display: block; margin: 8px 0 0 auto; }
+.results-wrap > .linkish[hidden] { display: none; }
+.results-wrap .finder-list { margin-top: 6px; }
+.results-wrap .finder-list:empty { display: none; }
+
+/* ---------- 정류장 세트 ---------- */
+.set-dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.set-form {
+  margin-top: 10px; padding: 14px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+}
+.set-form input[type="text"] {
+  width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+  border-radius: 12px; padding: 12px 14px; font-size: 15px; font-family: inherit; margin-bottom: 12px;
+}
+.swatches { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.swatch {
+  width: 32px; height: 32px; border-radius: 50%; padding: 0;
+  border: 2px solid transparent; cursor: pointer;
+}
+.swatch.selected { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg); }
+.set-form-actions { display: flex; gap: 8px; }
+.set-form-actions button { flex: 1; margin-top: 0; }
+.set-form-actions button:last-child { background: var(--accent); color: #17190f; border: 0; font-weight: 700; }
+.finder-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.finder-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 12px; padding: 11px 13px;
+}
+.finder-item > input[type="checkbox"] {
+  width: 19px; height: 19px; flex: none; accent-color: var(--accent);
+}
+.finder-item .fi-body { flex: 1; min-width: 0; }
+.finder-item .fi-name { font-size: 14px; font-weight: 600; }
+.finder-item .fi-sub { font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+.finder-item button {
+  flex: none; background: none; border: 1px solid var(--line); color: var(--text);
+  border-radius: 9px; padding: 7px 11px; font-size: 12.5px; font-family: inherit; cursor: pointer;
+}
+.finder-item button.danger { color: #ff8a7a; border-color: #5a2b2b; }
+
+/* 내 정류장 편집 — 순서 바꾸기·이름 바꾸기·빼기 */
+.mine-tools { display: flex; gap: 4px; flex: none; }
+.mine-tools button {
+  width: 32px; padding: 7px 0; text-align: center;
+  color: var(--dim); font-size: 13px;
+}
+.mine-tools button:disabled { opacity: .3; cursor: default; }
+.finder-item.current { border-color: var(--accent); background: #1d1c17; }
+.dim-count { color: var(--dim); font-weight: 400; }
+.fi-alias { color: var(--accent); }
+.finder-empty { color: var(--dim); font-size: 12.5px; padding: 8px 2px; }
+
+.how { margin: 10px 0; font-size: 12.5px; color: var(--dim); }
+.how summary { cursor: pointer; color: var(--accent); }
+.how ol { margin: 8px 0; padding-left: 20px; line-height: 1.9; }
+.how a { color: var(--accent); }
+/* 상단 "정류장" 아래 요약 버튼 — 눌러서 정류장 편집으로 들어갑니다.
+   여러 정류장을 동시에 볼 땐 몇 곳인지, 어디인지 여기서 바로 보입니다. */
+.stops-summary {
+  display: block; width: 100%; text-align: left;
+  appearance: none;
+  background: var(--panel) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%2398a0ae' stroke-width='2'/></svg>") no-repeat right 16px center;
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 14px 40px 14px 16px;
+  font-size: 16px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stops-summary:active { background: var(--panel-2); }
+
+/* ---------- settings ---------- */
+.settings {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.settings h2 { font-size: 14px; margin: 0 0 12px; color: var(--dim); font-weight: 600; }
+.row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.row:last-of-type { border-bottom: 0; }
+.toggle { align-items: flex-start; cursor: pointer; }
+.toggle input { margin-top: 3px; width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.toggle strong { display: block; font-size: 15px; font-weight: 600; }
+.toggle small { display: block; color: var(--dim); font-size: 12.5px; margin-top: 3px; line-height: 1.45; }
+.number { align-items: center; justify-content: space-between; }
+.number label { font-size: 15px; }
+.number input {
+  width: 68px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 16px;
+  text-align: center;
+  font-family: inherit;
+}
+.unit { color: var(--dim); font-size: 14px; margin-left: 6px; }
+.hint { font-size: 12px; color: var(--dim); line-height: 1.6; margin: 8px 0 4px; }
+.hint b { color: var(--text); font-weight: 600; }
+.linkish {
+  background: none; border: 0; color: var(--accent);
+  font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; padding: 0 2px;
+}
+.secondary {
+  width: 100%; margin-top: 12px;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+  border-radius: 12px; padding: 12px; font-size: 14px; font-family: inherit; cursor: pointer;
+}
+
+/* ---------- routes ---------- */
+.routes-head { display: flex; align-items: center; gap: 8px; margin: 0 4px 10px; }
+.updated { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; flex: 1; }
+
+/* 새로고침 — 평소엔 자동 갱신 안 하고, 급할 때 눌러서 당겨옵니다. 15초 잠금. */
+.refresh {
+  flex: none;
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 16px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: grid; place-items: center;
+}
+.refresh:disabled { color: var(--dim); cursor: default; font-size: 12.5px; font-weight: 700; }
+.refresh.spinning { animation: spin .6s linear; }
+@keyframes spin { from { transform: rotate(0) } to { transform: rotate(360deg) } }
+.head-end { margin-left: auto; }
+
+.route-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+
+/* 여러 정류장을 동시에 볼 때, 어느 정류장 카드들인지 구분하는 머리글 */
+.stop-section-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin: 14px 2px 0; padding-top: 10px; border-top: 1px dashed var(--line);
+}
+.stop-section-head:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.stop-section-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.stop-orig { font-weight: 400; color: var(--dim); font-size: 11.5px; }
+
+.route {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  /* 부가 설명 줄이 있든 없든 카드 높이는 같게 */
+  min-height: 78px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.route.off { opacity: .42; }
+.route.watched { border-color: var(--accent); background: #1d1c17; }
+.route.hit { border-color: var(--green); }
+
+.route input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+
+.route-badge-col { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.route-count { font-size: 10.5px; color: var(--dim); font-weight: 600; white-space: nowrap; }
+
+.route-badge {
+  flex: none;
+  min-width: 56px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: #fff;
+  letter-spacing: -0.02em;
+}
+.route-badge.t11 { background: var(--red); }      /* 직행좌석 */
+.route-badge.t13 { background: var(--blue); }     /* 일반시내 */
+.route-badge.t30 { background: var(--green); }    /* 마을 */
+
+.route-body { flex: 1; min-width: 0; }
+.route-dest, .route-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.route-dest { font-size: 14px; font-weight: 600; }
+.route-note { font-size: 12px; color: var(--dim); margin-top: 3px; }
+
+.route-time { flex: 0 1 auto; max-width: 46%; text-align: right; }
+.route-time .big {
+  font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em;
+}
+.route-time .big.soon { color: var(--accent); }
+.route-time .big.none { font-size: 14px; font-weight: 600; color: var(--dim); }
+/* 예정시간은 없지만 위치로 오고 있는 게 확인된 상태 */
+.route-time .big.none.coming { color: var(--text); font-size: 17px; }
+.route-time .sub { font-size: 11.5px; color: var(--dim); margin-top: 3px; line-height: 1.35; }
+.route-time .sub.near { color: var(--text); font-weight: 600; }   /* 1km 안이면 거리를 눈에 띄게 */
+.route-live { flex: 0 0 100%; font-size: 11.5px; color: var(--dim); line-height: 1.4; padding-top: 8px; border-top: 1px dashed var(--line); }
+.route-live:empty { display: none; }
+
+.add-bus {
+  width: 100%; margin-top: 10px;
+  background: none; border: 1px dashed var(--line); color: var(--dim);
+  border-radius: var(--radius); padding: 15px;
+  font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer;
+}
+.add-bus:active { background: var(--panel); }
+
+/* 즐겨 타는 버스 고르기 */
+.pick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pick-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 14px; padding: 12px 14px; cursor: pointer;
+}
+.pick-item.on { border-color: var(--accent); background: #1d1c17; }
+.pick-item input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.pick-body { flex: 1; min-width: 0; }
+.pick-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick-sub { font-size: 11.5px; color: var(--dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick-empty { color: var(--dim); font-size: 13px; text-align: center; padding: 24px 0; }
+
+/* 아직 아무 버스도 안 고른 상태 */
+.no-bus {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 24px 18px; text-align: center; cursor: pointer;
+}
+.no-bus p { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.no-bus small { color: var(--dim); font-size: 12.5px; line-height: 1.6; display: block; }
+
+.error {
+  margin-top: 12px; padding: 12px 14px;
+  background: #2a1a1a; border: 1px solid #5a2b2b; border-radius: 12px;
+  font-size: 13px; color: #ffb4ae; line-height: 1.5;
+  /* 문제가 여러 개면 줄바꿈으로 나눠 보여줍니다 */
+  white-space: pre-line;
+}
+
+/* ---------- bottom ---------- */
+.bottom {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  padding: 12px 16px calc(14px + var(--safe-b));
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
+.status {
+  margin: 0 0 10px; text-align: center; font-size: 12.5px; color: var(--dim);
+  line-height: 1.5; min-height: 2.6em;
+}
+.btn-row { display: flex; gap: 10px; align-items: stretch; }
+.missed {
+  flex: none;
+  width: 104px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 18px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-family: inherit;
+  cursor: pointer;
+}
+.missed:active { background: #2a2f3a; }
+.watch {
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  padding: 20px;
+  font-size: 19px;
+  font-weight: 800;
+  font-family: inherit;
+  letter-spacing: -0.02em;
+  color: #17190f;
+  background: var(--accent);
+  cursor: pointer;
+}
+.watch.on { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+/* 알람 걸 차를 하나도 안 골랐으면 눌러도 소용없다는 걸 눈으로 보이게 합니다 */
+.watch:disabled {
+  background: var(--panel-2); color: var(--dim);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: not-allowed;
+}
+.watch.on::before {
+  content: ""; display: inline-block;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green); margin-right: 9px; vertical-align: 1px;
+  animation: blink 1.4s infinite;
+}
+@keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
+
+/* ---------- 다음 차 전체화면 ---------- */
+.sheet {
+  position: fixed; inset: 0; z-index: 40;
+  background: var(--bg);
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(24px + var(--safe-b));
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.sheet-head { display: flex; align-items: flex-start; gap: 12px; flex: none; }
+.icon-btn.back { font-size: 20px; flex: none; }
+.sheet-kicker { margin: 0 0 4px; font-size: 13px; color: var(--accent); font-weight: 700; }
+.sheet-head h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.sheet-stop { margin: 10px 0 16px; font-size: 13px; color: var(--dim); }
+.sheet-foot { margin: 16px 0 0; font-size: 12px; color: var(--dim); line-height: 1.6; text-align: center; }
+
+/* 스크롤이 긴 목록 화면에서 상단 ← 대신 하단에서도 바로 닫을 수 있게 */
+.sheet.has-done-bar { padding-bottom: calc(92px + var(--safe-b)); }
+.sheet-done-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  margin: 0; border: 0; border-top: 1px solid var(--line);
+  background: var(--accent); color: #17190f;
+  font-size: 17px; font-weight: 800; font-family: inherit;
+  padding: 18px 16px calc(18px + var(--safe-b));
+  cursor: pointer;
+}
+
+.next-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.next-item {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px;
+}
+.next-item.best { border-color: var(--green); background: #16211a; }
+.next-item.dim { opacity: .5; }
+.next-body { flex: 1; min-width: 0; }
+.next-name { font-size: 15px; font-weight: 700; }
+.next-sub { font-size: 12px; color: var(--dim); margin-top: 4px; line-height: 1.45; }
+.next-time { flex: none; text-align: right; }
+.next-time .n { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.next-time .n.none { font-size: 14px; color: var(--dim); font-weight: 600; }
+.next-time .n.best { color: var(--green); }
+.next-time .w { font-size: 11px; color: var(--dim); margin-top: 3px; }
+
+/* ---------- 노선도 ---------- */
+/* 손가락으로 확대·축소·이동. touch-action:none 이어야 브라우저가 제스처를 안 가로챕니다. */
+.map-wrap {
+  display: flex;
+  justify-content: center;
+  /* 좌우 여백을 먹고 화면 폭을 최대한 씁니다 */
+  margin: 4px -10px 8px;
+  overflow: hidden;
+  touch-action: none;
+  /* 아래 버스 목록이 길어도 노선도는 안 줄어듭니다. 넘치면 시트가 스크롤돼요. */
+  flex: none;
+}
+#mapSvg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  transform-origin: center center;
+}
+
+.ring { fill: none; stroke: var(--line); stroke-width: 10; }
+.ring-done { fill: none; stroke: #2f3a4d; stroke-width: 10; stroke-linecap: round; }
+.stop-dot { fill: #4a5162; }
+.stop-dot.mark { fill: #8d97ab; }
+.stop-dot.mark.dest { fill: var(--red); stroke: var(--bg); stroke-width: 2; }
+.map-mark { fill: #b9c2d2; font-size: 10.5px; font-weight: 600; text-anchor: middle; }
+/* 자주 내리는 역 */
+.map-mark.dest { fill: #ff7266; font-size: 11.5px; font-weight: 800; }
+/* 회차역 */
+.turn-ring { fill: none; stroke: var(--red); stroke-width: 1.6; opacity: .55; }
+.map-turn { fill: #9aa3b2; font-size: 9px; font-weight: 600; text-anchor: middle; }
+.home-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 3; }
+.home-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .45; }
+.dir-arrow { fill: var(--blue); }
+
+.map-label { fill: var(--text); font-size: 11px; font-weight: 700; text-anchor: middle; }
+.map-label.home { fill: var(--accent); font-size: 11.5px; }
+.map-label.sub { fill: var(--dim); font-size: 9.5px; font-weight: 500; }
+.map-center-1 { fill: var(--dim); font-size: 10px; text-anchor: middle; }
+.map-center-2 { fill: var(--text); font-size: 26px; font-weight: 800; text-anchor: middle; }
+.map-center-3 { fill: var(--dim); font-size: 11px; text-anchor: middle; }
+
+/* 버스 마커 — 갱신될 때 미끄러지듯 이동 */
+.bus { transition: transform 1.2s cubic-bezier(.4, 0, .2, 1); }
+.bus-body { stroke: var(--bg); stroke-width: 2; }
+.bus-wheel { fill: #11131a; stroke: var(--bg); stroke-width: 1.4; }
+.bus-window { fill: rgba(0, 0, 0, .34); }
+/* 아이콘 바로 위, 아이콘 중심 정렬. 노선 원 위에 겹쳐도 읽히도록 배경색 외곽선을 두릅니다. */
+.bus-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+/* 알람을 걸어둔 차 */
+.bus-target-ring { fill: none; stroke-width: 2; opacity: .9; }
+.bus.targeted .bus-body { stroke: #fff; stroke-width: 2.5; }
+.bus.targeted { opacity: 1; }
+
+/* 이미 지나가서 한 바퀴 돌아야 오는 차 */
+.bus.passed { opacity: .35; }
+.bus-tag.passed { opacity: .45; }
+.map-bus-row.passed { opacity: .5; }
+.bus-pulse { opacity: .3; animation: pulse 1.8s ease-out infinite; }
+@keyframes pulse { 0% { r: 9; opacity: .45 } 100% { r: 20; opacity: 0 } }
+
+.stop-hit { fill: transparent; cursor: pointer; }
+.stop-dot.picked { fill: var(--text); }
+
+.map-pick {
+  flex: none;
+  margin: 2px 0 12px;
+  padding: 11px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 12.5px;
+  color: var(--dim);
+  text-align: center;
+  line-height: 1.5;
+}
+.map-pick.on { border-color: var(--accent); text-align: left; }
+.map-pick b { color: var(--text); font-weight: 700; }
+
+.map-buses { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: none; }
+.map-bus-row {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 14px; padding: 12px 14px;
+  min-height: 62px;
+  cursor: pointer;
+}
+.map-bus-row.targeted { background: #1d1c17; box-shadow: inset 0 0 0 1px currentColor; }
+.map-bus-bell { display: block; font-size: 11px; color: var(--dim); margin-top: 4px; }
+.map-bus-row.targeted .map-bus-bell { color: var(--accent); font-weight: 700; }
+.map-bus-row.soon { border-color: var(--accent); }
+/* 분 / 정거장을 각각 동그라미로. 숫자 하나만 두면 무슨 단위인지 헷갈립니다. */
+.map-bus-nums { flex: none; display: flex; gap: 8px; }
+.map-bus-nums .num { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.map-bus-nums .dot {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid transparent;
+}
+.map-bus-nums .dot.filled { color: var(--bg); }
+.map-bus-nums em { font-style: normal; font-size: 8.5px; color: var(--dim); }
+.map-bus-body { flex: 1; min-width: 0; }
+.map-bus-t { font-size: 15px; font-weight: 700; }
+.map-bus-s { font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+.map-empty { color: var(--dim); font-size: 13px; text-align: center; padding: 18px 0; }
+
+/* ---------- alarm ---------- */
+/* 알람은 화면을 덮지 않습니다. 울리는 순간이야말로 버스가 어디쯤인지 봐야 하니까,
+   노선도는 위에 그대로 두고 아래에 배너로 깔립니다. */
+.alarm {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: #10240f;
+  border-top: 2px solid var(--green);
+  border-radius: 20px 20px 0 0;
+  padding: 16px 20px calc(16px + var(--safe-b));
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, .55);
+  animation: flash 1s steps(1) infinite;
+}
+@keyframes flash { 0%,100% { background: #10240f } 50% { background: #1c3d19 } }
+/* 배너를 눌러 소리를 끈 상태 — 깜빡임도 멈추지만 정보는 그대로 둡니다 */
+.alarm.silenced { animation: none; }
+
+/* 배너에 가리지 않게 아래 여백을 확보합니다 */
+body.alarming .sheet { padding-bottom: 260px; }
+body.alarming main { padding-bottom: 300px; }
+
+/* 2차 "얼른 나가세요" 는 빨갛게, 더 빠르게 */
+.alarm.urgent { background: #2a0f0c; border-top-color: var(--red); animation: flash-urgent .6s steps(1) infinite; }
+@keyframes flash-urgent { 0%,100% { background: #2a0f0c } 50% { background: #55160f } }
+.alarm.urgent .alarm-kicker { color: #ff8a7a; }
+.alarm.urgent .alarm-big { color: #ff8a7a; }
+.alarm.urgent .alarm-sub { color: #f3cdc7; }
+.alarm.urgent .alarm-stop { color: #2a0f0c; }
+.alarm.urgent .alarm-snooze { border-color: #7a3a30; color: #f3cdc7; }
+.alarm-inner { width: 100%; max-width: 460px; margin: 0 auto; }
+.alarm-kicker { font-size: 14px; color: var(--green); font-weight: 800; margin: 0 0 6px; }
+.alarm-line { display: flex; align-items: baseline; gap: 12px; margin: 0; }
+.alarm-route { font-size: 30px; font-weight: 900; letter-spacing: -0.03em; }
+.alarm-big {
+  margin-left: auto; font-size: 34px; font-weight: 900;
+  letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--green);
+}
+.alarm-sub { font-size: 13.5px; color: #cfe6cd; margin: 6px 0 14px; line-height: 1.5; }
+.alarm-stop {
+  width: 100%; border: 0; border-radius: 16px; padding: 17px;
+  font-size: 17px; font-weight: 800; font-family: inherit;
+  background: #fff; color: #10240f; cursor: pointer;
+}
+.alarm-snooze {
+  width: 100%; margin-top: 8px;
+  background: none; border: 1px solid #3f6b3c; color: #cfe6cd;
+  border-radius: 16px; padding: 13px; font-size: 14px; font-family: inherit; cursor: pointer;
+}
+
+@media (prefers-color-scheme: light) {
+  /* 알람 앱이라 다크 고정입니다. 밝은 화면에서 눈 아픈 것보다 새벽에 안 부신 게 나아요. */
+}

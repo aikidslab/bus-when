@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>버스언제와?</title>
+<meta name="description" content="고촌센트럴자이 버스 도착 알람" />
+<meta name="theme-color" content="#0f1115" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="버스언제와" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+
+<div id="pullHint" class="pull-hint" aria-hidden="true">↻ 놓으면 새로고침</div>
+
+<header class="top">
+  <button id="homeBtn" class="home-btn" type="button">버스언제와?</button>
+  <div class="top-icons">
+    <button id="setPickerBtn" class="icon-btn" aria-label="정류장 세트">★</button>
+    <button id="settingsBtn" class="icon-btn" aria-label="설정" aria-expanded="false">⚙︎</button>
+  </div>
+</header>
+
+<main>
+  <div id="onboard" class="keybar" hidden>
+    <input id="onboardKey" type="password" placeholder="내 API 키 붙여넣기" autocomplete="off" />
+    <button id="onboardSave" type="button">저장</button>
+    <a href="/help.html" target="_blank" rel="noopener" title="발급 방법">?</a>
+  </div>
+
+  <section class="stop">
+    <div class="stop-head">
+      <span class="label">즐겨찾기</span>
+      <button id="stopEditBtn" class="linkish" type="button">정류장 편집</button>
+    </div>
+    <div id="setChips" class="set-chips"></div>
+    <button id="activeStopsSummary" type="button" class="stops-summary"></button>
+
+    <div class="finder-row main-find">
+      <input id="stopQuery" type="search" placeholder="정류장 이름 또는 번호로 찾기" autocomplete="off" />
+      <button id="stopSearchBtn" type="button">검색</button>
+    </div>
+    <button id="nearBtn" type="button" class="near-btn">📍 내 주변 정류장 찾기</button>
+    <div class="results-wrap">
+      <button id="resultsClear" type="button" class="linkish" hidden>검색 결과 닫기</button>
+      <ul id="stopResults" class="finder-list"></ul>
+    </div>
+  </section>
+
+  <section id="settings" class="settings" hidden>
+    <h2>알람 설정</h2>
+
+    <label class="row toggle">
+      <input type="checkbox" id="alarmAppear" checked />
+      <span>
+        <strong>도착정보 뜨는 순간</strong>
+        <small>“아직 정보 없음” 이던 노선에 도착시간이 처음 잡히면 바로 알람</small>
+      </span>
+    </label>
+
+    <label class="row toggle">
+      <input type="checkbox" id="alarmPrep" checked />
+      <span>
+        <strong>1차 · 슬슬 준비하세요</strong>
+        <small>남은 시간이 아래 분 이하가 되면 한 번 울립니다</small>
+      </span>
+    </label>
+    <div class="row number">
+      <label for="prepMin">1차 알람</label>
+      <div>
+        <input type="number" id="prepMin" min="1" max="40" step="1" value="10" />
+        <span class="unit">분 남으면</span>
+      </div>
+    </div>
+
+    <label class="row toggle">
+      <input type="checkbox" id="alarmGo" checked />
+      <span>
+        <strong>2차 · 얼른 나가세요</strong>
+        <small>진짜 나가야 하는 순간. 더 크고 길게 울립니다</small>
+      </span>
+    </label>
+    <div class="row number">
+      <label for="goMin">2차 알람</label>
+      <div>
+        <input type="number" id="goMin" min="1" max="30" step="1" value="7" />
+        <span class="unit">분 남으면</span>
+      </div>
+    </div>
+    <p class="hint">알람은 정류장까지 <b>도보 6분</b> 기준입니다. 2차 알람은 도보 시간보다 <b>1분 이상 크게</b> 잡아두세요.</p>
+    <p class="hint">
+      <b>메인 화면 카드의 체크박스를 켠 노선만 알람이 울립니다.</b>
+      가장 빨리 오는 차 기준으로 자동으로 잡아줍니다. 특정 차만 콕 찍고 싶으면
+      카드를 눌러 노선도를 열고 원하는 차(여러 대 가능)를 눌러주세요.
+    </p>
+
+    <p class="hint">
+      화면을 보고 있으면 15초, 꺼져 있으면 60초마다 갱신합니다.
+      알람 걸어둔 차가 1차 알람 기준 분 이내로 왔으면 화면이 꺼져 있어도 30초로 당겨서 봅니다.<br />
+      한 번 갱신에 정류장마다 도착정보 1건 + 고른 노선 수만큼 위치 조회가 나갑니다. 하루 한도는 API마다 1,000건.<br />
+      <b>정류장을 여러 곳 동시에 체크해도, 버스를 실제로 고르기 전까진 호출이 안 나갑니다</b> —
+      체크만 해둔 정류장은 조회 대상에서 빠지고, "버스 고르기"를 열 때 딱 한 번만 부릅니다.
+      그러니 호출량은 정류장 개수가 아니라 실제로 고른 버스 수에 비례합니다.
+      오늘 쓴 호출: <b id="quotaUsed">0</b>건
+      <button type="button" id="quotaReset" class="linkish">초기화</button>
+    </p>
+
+    <label class="row toggle">
+      <input type="checkbox" id="keepAwake" checked />
+      <span>
+        <strong>감시 중 화면 꺼짐 방지</strong>
+        <small>화면이 꺼지면 브라우저가 갱신을 멈출 수 있어요. 켜두는 걸 권합니다.</small>
+      </span>
+    </label>
+
+    <label class="row toggle">
+      <input type="checkbox" id="earphone" />
+      <span>
+        <strong>🎧 이어폰 착용 중</strong>
+        <small>알람 소리를 훨씬 작게 냅니다. 이어폰 낀 채로 큰 소리가 바로 귀에 꽂히는 걸 막아줘요.</small>
+      </span>
+    </label>
+
+    <label class="row toggle">
+      <input type="checkbox" id="setOnOpen" checked />
+      <span>
+        <strong>★ 열 때 정류장 세트 먼저 고르기</strong>
+        <small>세트를 하나라도 만들어 두면, 앱을 열자마자 오늘 갈 방향을 고르는 창이 떠요.</small>
+      </span>
+    </label>
+
+    <button type="button" id="testAlarm" class="secondary">알람 소리 테스트</button>
+
+    <h2 style="margin-top:22px">내 API 키</h2>
+    <p class="hint" id="keyState">확인 중…</p>
+    <div class="finder-row">
+      <input id="keyInput" type="password" placeholder="공공데이터포털 일반 인증키" autocomplete="off" />
+      <button id="keySave" type="button">저장</button>
+    </div>
+    <p class="hint">
+      키를 넣으면 <b>버스 위치·남은 거리·노선도 버스</b>가 켜집니다. 키 없이도 도착시간과 알람은 됩니다.<br />
+      키는 이 브라우저에만 저장되고 서버에 보관하지 않습니다.
+    </p>
+    <p class="hint">
+      <a href="/help.html" target="_blank" rel="noopener"><b>→ 키 발급 안내 (전국 지역별 · 처음이면 여기부터)</b></a>
+    </p>
+    <button type="button" id="keyMove" class="secondary">홈 화면 앱으로 키 옮기기</button>
+    <p class="hint" id="keyMoveHint" hidden></p>
+    <button type="button" id="keyClear" class="secondary">키 지우기</button>
+  </section>
+
+  <section class="routes">
+    <div class="routes-head">
+      <span id="updated" class="updated">—</span>
+      <button id="refreshBtn" class="refresh" aria-label="새로고침">↻</button>
+    </div>
+    <ul id="routeList" class="route-list"></ul>
+    <button id="pickBusBtn" type="button" class="add-bus">＋ 즐겨 타는 버스 추가</button>
+    <p id="error" class="error" hidden></p>
+  </section>
+</main>
+
+<footer class="bottom">
+  <p id="status" class="status">선택한 버스가 오면 10분 전·7분 전에 알람을 보냅니다.</p>
+  <button id="watchBtn" class="watch">버스언제와?</button>
+</footer>
+
+<div id="setPicker" class="sheet" hidden role="dialog" aria-labelledby="setPickerTitle">
+  <div class="sheet-head">
+    <button id="setPickerClose" class="icon-btn back" aria-label="뒤로">←</button>
+    <div>
+      <p id="setPickerKicker" class="sheet-kicker">자주 타는 방향끼리 묶어두기</p>
+      <h2 id="setPickerTitle">정류장 세트</h2>
+    </div>
+  </div>
+  <p class="sheet-stop">별을 누르면 그 세트의 정류장들이 한 번에 켜져요. 예: "서울 갈 때" 세트 하나, "집 갈 때" 세트 하나.</p>
+  <ul id="setList" class="finder-list"></ul>
+
+  <button id="setSkipBtn" type="button" class="near-btn" hidden>지금 화면 그대로 보기</button>
+  <button id="setAddBtn" type="button" class="near-btn">★ 지금 보고 있는 정류장으로 세트 만들기</button>
+
+  <div id="setForm" class="set-form" hidden>
+    <input id="setNameInput" type="text" placeholder="세트 이름 (예: 서울 갈 때)" maxlength="20" />
+    <div id="setColorSwatches" class="swatches"></div>
+    <div class="set-form-actions">
+      <button id="setFormCancel" type="button" class="secondary">취소</button>
+      <button id="setFormSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="stopFinder" class="sheet" hidden role="dialog" aria-labelledby="stopFinderTitle">
+  <div class="sheet-head">
+    <button id="stopFinderClose" class="icon-btn back" aria-label="뒤로">←</button>
+    <div>
+      <p class="sheet-kicker">내 정류장 관리</p>
+      <h2 id="stopFinderTitle">정류장 편집</h2>
+    </div>
+  </div>
+  <p class="sheet-stop">체크한 정류장들을 방향별로 묶어두고 싶으면, 상단 ★ 버튼에서 세트로 저장하세요. 새 정류장은 메인 화면에서 검색해 담을 수 있어요.</p>
+  <p class="label" style="margin:0 0 6px">내 정류장 <span id="myStopsCount" class="dim-count"></span></p>
+  <ul id="myStops" class="finder-list"></ul>
+</div>
+
+<div id="busPicker" class="sheet has-done-bar" hidden role="dialog" aria-labelledby="pickTitle">
+  <div class="sheet-head">
+    <button id="pickClose" class="icon-btn back" aria-label="뒤로">←</button>
+    <div>
+      <p class="sheet-kicker">이 정류장에 오는 버스</p>
+      <h2 id="pickTitle">즐겨 타는 버스 고르기</h2>
+    </div>
+  </div>
+  <p id="pickHint" class="sheet-stop">체크한 노선이 메인 화면에 카드로 보여요. 알람은 메인 화면 카드의 체크박스로 켜고 끕니다.</p>
+  <ul id="pickList" class="pick-list"></ul>
+  <button id="pickDone" type="button" class="sheet-done-bar">선택완료</button>
+</div>
+
+<div id="mapView" class="sheet" hidden role="dialog" aria-labelledby="mapTitle">
+  <div class="sheet-head">
+    <button id="mapClose" class="icon-btn back" aria-label="뒤로">←</button>
+    <div>
+      <p class="sheet-kicker" id="mapKicker">노선도</p>
+      <h2 id="mapTitle">—</h2>
+    </div>
+    <button id="mapRefresh" class="refresh head-end" aria-label="새로고침">↻</button>
+  </div>
+  <p id="mapDest" class="sheet-stop">—</p>
+  <div class="map-wrap" id="mapWrap">
+    <svg id="mapSvg" viewBox="-36 -8 392 372" role="img" aria-label="노선 위치도"></svg>
+  </div>
+  <p id="mapPick" class="map-pick">정류장을 누르면 정류소 번호가 나와요</p>
+  <ul id="mapBuses" class="map-buses"></ul>
+</div>
+
+<div id="nextView" class="sheet" hidden role="dialog" aria-labelledby="nextTitle">
+  <div class="sheet-head">
+    <button id="nextClose" class="icon-btn back" aria-label="뒤로">←</button>
+    <div>
+      <p class="sheet-kicker">그 차는 보냈어요</p>
+      <h2 id="nextTitle">다음 차 언제 오나</h2>
+    </div>
+  </div>
+  <p id="nextStopName" class="sheet-stop">—</p>
+  <ul id="nextList" class="next-list"></ul>
+  <p class="sheet-foot">계속 지켜보는 중이라 시간은 자동으로 갱신됩니다. 알람도 그대로 울려요.</p>
+  <button id="nextMissAgain" class="secondary">이 차들도 놓쳤어 · 그 다음 차 보기</button>
+</div>
+
+<div id="alarm" class="alarm" hidden role="alertdialog" aria-labelledby="alarmTitle">
+  <div class="alarm-inner">
+    <p class="alarm-kicker" id="alarmKicker">버스 떴어요</p>
+    <p class="alarm-line">
+      <span class="alarm-route" id="alarmTitle">—</span>
+      <span class="alarm-big" id="alarmBig">—</span>
+    </p>
+    <p class="alarm-sub" id="alarmSub">—</p>
+    <button id="alarmStop" class="alarm-stop">알겠어요</button>
+    <button id="alarmSnooze" class="alarm-snooze">이 차는 못 타 · 다음 차 볼래</button>
+  </div>
+</div>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>
